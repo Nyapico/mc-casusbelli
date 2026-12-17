@@ -1,0 +1,49 @@
+# casusbelli — 開戦には「戦争事由」か「相手の承諾」が要る、というルールを足す。
+#
+# SiegeWar の PreSiegeWarStartEvent を掴んで、どちらも無ければ包囲を止める。
+# Towny の国に属していない町への包囲も同じように止めるので、
+# SiegeWar 本体が無所属の町に対して敵対宣言のチェックを飛ばす穴もここで塞がる。
+
+database:
+  # 本番は Towny と同じ minecraft を使う。接続情報は Towny の database.yml とは
+  # 別に持つ（Towny の設定を読みに行くと、あちらの書式変更に巻き込まれるため）。
+  host: '127.0.0.1'
+  port: '3306'
+  database: 'minecraft'
+  username: ''
+  password: ''
+  table: 'war_justification'
+
+legacy:
+  # 旧 NationSystem の nation_casus_belli を初回起動時に取り込む。
+  # 取り込み済みかどうかは war_justification 側に legacy_id を持たせて判定するので、
+  # true のままでも二重取り込みにはならない。
+  import-on-enable: true
+  # 旧テーブル名（同じ database の中にある前提）
+  source-table: 'nation_casus_belli'
+  nations-table: 'nation_nations'
+
+casus:
+  # PK で事由が発生するか
+  pk-grant-enabled: true
+  # 事由が立った瞬間に、対象の町の包囲免疫を解除するか。
+  # SiegeWar の免疫チェックは PreSiegeWarStartEvent より前に走るので、
+  # イベントでは免疫を破れない。事由の発生時に免疫メタデータを消すことで実現する。
+  # 事由が立ったあとに付いた包囲後免疫は消さない（新しい事由が立てばそれも消える）。
+  break-immunity: true
+  # 事由の有効期限（日）
+  expire-days: 30
+  # 同じ相手への事由を、この時間内は重複して発行しない（連続 PK での量産防止）
+  dedupe-hours: 6
+  # 1つの町が同じ相手に対して同時に持てる事由の上限
+  stock-limit: 5
+  # 相互戦闘とみなす窓（秒）。この秒数内に被害者が加害者を殴っていたら事由にしない。
+  # 合意の上の殴り合いで事由が湧かないようにするための除外。
+  mutual-combat-window-seconds: 60
+
+consent:
+  # /war request → /war accept で出す開戦許可の有効期限（時間）
+  expire-hours: 48
+
+messages:
+  prefix: '&f[&6開戦&f] '

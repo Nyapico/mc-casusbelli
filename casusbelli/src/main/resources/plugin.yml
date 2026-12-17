@@ -1,0 +1,24 @@
+name: casusbelli
+version: 1.1.0
+main: casusbelli.CasusBelliMain
+api-version: '1.21'
+prefix: casusbelli
+# SiegeWar の PreSiegeWarStartEvent を掴むので、両方が居ないと意味がない。
+depend: [Towny, SiegeWar]
+commands:
+  war:
+    description: 開戦事由と開戦許可の確認・申請
+    usage: /war <list|request|accept|deny>
+    permission: casusbelli.use
+  waradmin:
+    description: 開戦事由の管理
+    usage: /waradmin <list|grant|revoke|import>
+    permission: casusbelli.admin
+    aliases: [cbadmin]
+permissions:
+  casusbelli.use:
+    description: /war を使える
+    default: true
+  casusbelli.admin:
+    description: /waradmin を使える
+    default: op
